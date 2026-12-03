@@ -45,13 +45,13 @@ O script é destinado à CLI e informa quantas imagens ISO há por família.
 
 ## Chatbot (assistente de IA)
 
-O assistente funciona com o **Google Gemini**, que tem camada gratuita (mantém o projeto sem custo), ou com a API da Anthropic (paga).
+O assistente funciona mesmo sem chave externa: nesse caso, usa um modo local que responde dúvidas básicas e recomenda sistemas com base nos requisitos do catálogo. Para respostas generativas, pode-se configurar o **Google Gemini** (camada gratuita) ou a API da Anthropic (paga).
 
 1. Crie uma chave gratuita em https://aistudio.google.com/apikey.
 2. Em `config/.env`, preencha `GEMINI_API_KEY=` com a chave (veja `config/.env.example`).
-3. Pronto: o PHP lê a chave e conversa com o Gemini. A chave nunca vai para o navegador.
+3. O PHP lê a chave e conversa com o Gemini. A chave nunca vai para o navegador. Se o serviço externo falhar, o assistente volta automaticamente ao modo local; a chamada externa tem limite de espera de 8 segundos.
 
-Para usar a Anthropic no lugar, preencha `ANTHROPIC_API_KEY`. Se houver as duas chaves, o Gemini é o padrão; use `IA_PROVEDOR=anthropic` para forçar a outra. Sem nenhuma chave, a tela do assistente avisa que ele está indisponível. A camada gratuita do Gemini tem limite de requisições por minuto e por dia, e por isso o site também limita cada visitante a 30 perguntas por hora.
+Para usar a Anthropic no lugar, preencha `ANTHROPIC_API_KEY`. Se houver as duas chaves, o Gemini é o padrão; use `IA_PROVEDOR=anthropic` para forçar a outra. Sem nenhuma chave, o assistente local funciona sem depender da internet. A camada gratuita do Gemini tem limite de requisições por minuto e por dia, e por isso o site também limita cada visitante a 30 chamadas remotas por hora.
 
 ## Entrega do arquivo (download direto)
 

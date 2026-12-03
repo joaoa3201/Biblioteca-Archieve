@@ -186,6 +186,11 @@ function limparResultados() {
 
 document.addEventListener("DOMContentLoaded", limparResultados);
 
+document.getElementById("formBusca").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  validarFormulario();
+});
+
 document.getElementById("formBusca").addEventListener("reset", () => {
   setTimeout(limparResultados, 0);
 });

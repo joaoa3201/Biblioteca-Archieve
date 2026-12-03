@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <nav id="sidebar" class="sidebar" aria-label="Navegação principal">
       <button class="fechar-btn" type="button" aria-label="Fechar menu">${fecharLabel}</button>
       ${links}
+      <button id="iniciarTour" class="tour-menu-btn" type="button">Ver tour desta página</button>
     </nav>
     <div id="overlay" class="overlay"></div>
   `);

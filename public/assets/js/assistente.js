@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const botaoEnviar = document.getElementById("chatEnviar");
 
   const historico = []; // [{ papel: "user" | "assistant", texto }]
+  let enviando = false;
 
   function adicionarMensagem(papel, texto, isos = []) {
     const bolha = document.createElement("div");
@@ -42,26 +43,31 @@ document.addEventListener("DOMContentLoaded", () => {
     evento.preventDefault();
 
     const texto = campoTexto.value.trim();
-    if (!texto) return;
+    if (!texto || enviando) return;
 
+    enviando = true;
     adicionarMensagem("user", texto);
     historico.push({ papel: "user", texto });
     campoTexto.value = "";
     botaoEnviar.disabled = true;
+    campoTexto.disabled = true;
 
     const aguardando = adicionarMensagem("assistant", "Pensando...");
 
     try {
-      const { resposta, isos } = await window.enviarMensagemChat(historico);
+      const { resposta, isos } = await window.enviarMensagemChat(historico.slice(-19));
       aguardando.remove();
       historico.push({ papel: "assistant", texto: resposta });
       adicionarMensagem("assistant", resposta, isos);
     } catch (erro) {
       aguardando.remove();
       historico.pop(); // permite reenviar a mesma pergunta
+      campoTexto.value = texto;
       adicionarMensagem("assistant", erro.message);
     } finally {
+      enviando = false;
       botaoEnviar.disabled = false;
+      campoTexto.disabled = false;
       campoTexto.focus();
     }
   });

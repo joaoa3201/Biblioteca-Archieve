@@ -151,18 +151,26 @@
     return { tipo: dados.tipo, url };
   }
 
-  // Envia o histórico ao chatbot. Aqui as mensagens de erro do servidor (ex.: "IA não configurada")
-  // são mostradas ao usuário, porque são textos amigáveis escritos para isso.
+  // Envia o histórico ao chatbot. Erros de conexão e validação são apresentados ao usuário.
   async function enviarMensagemChat(mensagens) {
     let response;
+    const controlador = new AbortController();
+    const temporizador = window.setTimeout(() => controlador.abort(), 15000);
     try {
       response = await fetch(caminhoChat, {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagens })
+        body: JSON.stringify({ mensagens }),
+        signal: controlador.signal
       });
     } catch (erro) {
+      if (erro.name === "AbortError") {
+        throw new Error("O assistente demorou para responder. Sua pergunta foi mantida; tente novamente.");
+      }
+
       throw new Error("Não foi possível conectar ao assistente. Verifique sua conexão e tente novamente.");
+    } finally {
+      window.clearTimeout(temporizador);
     }
 
     const dados = await lerResposta(response, "o assistente", true);
